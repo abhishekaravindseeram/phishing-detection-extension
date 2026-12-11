@@ -56,7 +56,7 @@
         if (start === target) { el.textContent = format(target); return; }
         const t0 = performance.now();
         const step = (now) => {
-            const p = Math.min(1, (now - t0) / (duration || 1200));
+            const p = Math.max(0, Math.min(1, (now - t0) / (duration || 1200)));
             const eased = 1 - Math.pow(1 - p, 3);
             el.textContent = format(Math.round(start + (target - start) * eased));
             if (p < 1) requestAnimationFrame(step);

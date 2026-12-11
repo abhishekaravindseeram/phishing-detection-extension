@@ -155,7 +155,7 @@
             const duration = 700;
 
             const step = (now) => {
-                const progress = Math.min(1, (now - startTime) / duration);
+                const progress = Math.max(0, Math.min(1, (now - startTime) / duration));
                 const eased = 1 - Math.pow(1 - progress, 3);
                 el.textContent = Math.round(start + (target - start) * eased);
                 if (progress < 1) {
