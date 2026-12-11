@@ -1,13 +1,13 @@
 {
     "manifest_version": 3,
     "name": "PhishGuard - Intent-Aware Phishing Detection",
-    "version": "1.0.0",
-    "description": "Detects phishing URLs using intent analysis, brand impersonation detection, typosquatting, and real-time risk scoring. Blocks high-risk sites and warns users of suspicious URLs.",
+    "version": "2.0.0",
+    "description": "Detects phishing URLs using intent analysis, brand impersonation detection, typosquatting, and real-time risk scoring. Blocks high-risk sites and warns users of suspicious URLs. Syncs scan results to the cloud dashboard.",
     "author": "Security Team",
     "icons": {
-        "16": "../Icon.jpg",
-        "48": "../Icon.jpg",
-        "128": "../Icon.jpg"
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
     },
     "permissions": [
         "activeTab",
@@ -22,9 +22,9 @@
         "default_popup": "popup.html",
         "default_title": "PhishGuard - Phishing Detection",
         "default_icon": {
-            "16": "../Icon.jpg",
-            "48": "../Icon.jpg",
-            "128": "../Icon.jpg"
+            "16": "icons/icon16.png",
+            "48": "icons/icon48.png",
+            "128": "icons/icon128.png"
         }
     },
     "background": {
@@ -41,7 +41,7 @@
     ],
     "web_accessible_resources": [
         {
-            "resources": ["styles.css"],
+            "resources": ["styles.css", "icons/icon128.png"],
             "matches": ["<all_urls>"]
         }
     ]

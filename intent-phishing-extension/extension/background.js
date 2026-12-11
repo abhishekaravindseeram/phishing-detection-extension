@@ -4,33 +4,31 @@
  * 
  * Orchestrates URL analysis, manages state, and coordinates
  * communication between popup and content scripts.
+ * Syncs scan telemetry to the Supabase cloud dashboard.
  * 
- * @version 1.0.0
+ * @version 2.0.0
  * @author Security Team
  */
 
+// ES module import - loads config onto globalThis (works in MV3 module workers)
+import './config.js';
+
+const CONFIG = globalThis.PHISHGUARD_CONFIG;
+const ALL_BRANDS = globalThis.PHISHGUARD_BRANDS;
+
+const logger = {
+    info: (...args) => console.log('[PhishGuard:BG]', ...args),
+    warn: (...args) => console.warn('[PhishGuard:BG]', ...args),
+    error: (...args) => console.error('[PhishGuard:BG]', ...args),
+    logAnalysis: () => {},
+    logThreat: () => {},
+    logDecision: () => {},
+    logError: (...args) => console.error('[PhishGuard:BG]', ...args),
+    exportLogs: () => []
+};
+
 (function() {
     'use strict';
-
-    // ============================================================================
-    // IMPORTS (Simulated - in production, use proper bundler)
-    // ============================================================================
-
-    const CONFIG = window.PHISHGUARD_CONFIG;
-    const ALL_BRANDS = window.PHISHGUARD_BRANDS;
-    const Logger = window.Logger || {
-        defaultLogger: {
-            info: (...args) => console.log('[INFO]', ...args),
-            warn: (...args) => console.warn('[WARN]', ...args),
-            error: (...args) => console.error('[ERROR]', ...args),
-            logAnalysis: () => {},
-            logThreat: () => {},
-            logDecision: () => {},
-            logError: () => {}
-        }
-    };
-
-    const logger = Logger.defaultLogger;
 
     // ============================================================================
     // STATE MANAGEMENT
@@ -80,6 +78,73 @@
                     this.analysisCache.delete(url);
                 }
             }
+        }
+    };
+
+    // ============================================================================
+    // SUPABASE CLOUD SYNC
+    // ============================================================================
+    // Scan telemetry is sent to the PhishGuard Supabase database so results
+    // appear on the live web dashboard. The anon key is a public, publishable
+    // key protected by Postgres Row Level Security - it is safe to ship in
+    // client-side code.
+
+    const SUPABASE_URL = 'https://dxtrswfdzfjsmccvoysh.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4dHJzd2ZkemZqc21jY3ZveXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzY4OTYsImV4cCI6MjExMjU1Mjg5Nn0.ROfXBQAN5JPWSFOzDFN2KRIwYnV2zvHeSFnx36kBY-w';
+    const DASHBOARD_URL = 'https://phishguard.vercel.app';
+
+    const SupabaseSync = {
+        enabled: true,
+        lastSyncStatus: 'idle',
+        lastSyncAt: null,
+
+        async logScan(url, result, source = 'extension') {
+            if (!this.enabled || !result || !result.success) return false;
+
+            const row = {
+                url: String(url).slice(0, 2048),
+                hostname: result.parsed?.hostname || null,
+                risk_score: Math.round(result.riskScore ?? 0),
+                risk_level: result.riskLevel || 'SAFE',
+                decision: result.shouldBlock ? 'BLOCK' : (result.shouldWarn ? 'WARN' : 'ALLOW'),
+                attack_type: result.primaryAttack?.type || null,
+                factors: (result.factors || []).map(f => ({
+                    name: f.name,
+                    score: f.score,
+                    detail: f.detail
+                })).slice(0, 10),
+                source
+            };
+
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/scan_logs`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify(row)
+                });
+                this.lastSyncStatus = res.ok ? 'synced' : 'error';
+                this.lastSyncAt = Date.now();
+                return res.ok;
+            } catch (error) {
+                this.lastSyncStatus = 'error';
+                this.lastSyncAt = Date.now();
+                logger.warn('Supabase sync skipped (offline?)', error && error.message);
+                return false;
+            }
+        },
+
+        getStatus() {
+            return {
+                enabled: this.enabled,
+                status: this.lastSyncStatus,
+                lastSyncAt: this.lastSyncAt,
+                dashboardUrl: DASHBOARD_URL
+            };
         }
     };
 
@@ -689,6 +754,8 @@
                 } else if (result.shouldWarn) {
                     State.incrementStat('warned');
                 }
+
+                SupabaseSync.logScan(url, result, 'extension');
             }
             
             sendResponse(result);
@@ -731,6 +798,17 @@
         return true;
     }
 
+    function handleGetSyncStatus(message, sendResponse) {
+        sendResponse({ success: true, ...SupabaseSync.getStatus() });
+        return true;
+    }
+
+    function handleSetSyncEnabled(message, sendResponse) {
+        SupabaseSync.enabled = !!message.enabled;
+        sendResponse({ success: true, enabled: SupabaseSync.enabled });
+        return true;
+    }
+
     // ============================================================================
     // CHROME MESSAGING SETUP
     // ============================================================================
@@ -742,7 +820,9 @@
             'getStats': handleGetStats,
             'recordDecision': handleRecordDecision,
             'logThreat': handleLogThreat,
-            'getLogs': handleGetLogs
+            'getLogs': handleGetLogs,
+            'getSyncStatus': handleGetSyncStatus,
+            'setSyncEnabled': handleSetSyncEnabled
         };
 
         const handler = handlers[message.action];
@@ -766,6 +846,49 @@
         setInterval(() => {
             State.clearExpiredCache();
         }, 60000);
+
+        // Auto-scan every page navigation: shows a live risk badge on the
+        // toolbar icon and streams results to the Supabase dashboard.
+        chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+            if (changeInfo.status !== 'complete' || !tab || !tab.url) return;
+            const url = tab.url;
+            if (!/^https?:/i.test(url)) return;
+
+            const applyBadge = (result) => {
+                try {
+                    const badge = result.shouldBlock
+                        ? { text: '✕', color: '#dc3545' }
+                        : result.shouldWarn
+                            ? { text: '!', color: '#fd7e14' }
+                            : { text: '✓', color: '#198754' };
+                    chrome.action.setBadgeText({ text: badge.text, tabId });
+                    chrome.action.setBadgeBackgroundColor({ color: badge.color, tabId });
+                } catch (e) { /* badge API not critical */ }
+            };
+
+            const cached = State.getFromCache(url);
+            if (cached) {
+                applyBadge(cached);
+                return;
+            }
+
+            try {
+                const result = RiskEngine.calculateRiskScore(url);
+                if (result.success) {
+                    State.addToCache(url, result);
+                    State.stats.totalAnalyzed++;
+                    if (result.shouldBlock) {
+                        State.incrementStat('blocked');
+                    } else if (result.shouldWarn) {
+                        State.incrementStat('warned');
+                    }
+                    SupabaseSync.logScan(url, result, 'auto-scan');
+                    applyBadge(result);
+                }
+            } catch (e) {
+                logger.warn('auto-scan failed', e && e.message);
+            }
+        });
 
         chrome.runtime.onInstalled.addListener((details) => {
             logger.info('Extension installed/updated', {

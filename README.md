@@ -1,410 +1,138 @@
+# 🛡️ PhishGuard — Intent-Aware Phishing Detection System
+
+A production-ready **Chrome / Chromium extension + web dashboard** that detects phishing URLs using
+intelligent intent analysis, brand impersonation detection, and real-time risk scoring — with a
+beautiful animated UI and live cloud telemetry powered by **Supabase** and **Vercel**.
+
+![version](https://img.shields.io/badge/version-2.0.0-blueviolet) ![manifest](https://img.shields.io/badge/manifest-v3-green) ![supabase](https://img.shields.io/badge/database-Supabase-3ecf8e) ![vercel](https://img.shields.io/badge/deploy-Vercel-black)
+
+---
+
+## 🌐 Live Links
+
+| What | Link |
+|---|---|
+| 🌍 **Web App / Live Dashboard** | https://phishguard.vercel.app |
+| 📦 **Download whole project (ZIP)** | https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/heads/main.zip |
+| ⭐ **GitHub repository** | https://github.com/abhishekaravindseeram/phishing-detection-extension |
+
+---
+
+## ⚡ Install the extension (2 easy steps — any Chromium browser)
+
+> Works with **Google Chrome, Microsoft Edge, Brave, Opera, Arc** and every Chromium-based browser.
+> No build tools, no npm, no configuration needed.
+
+1. **Download & extract** the project
+   ([ZIP download](https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/heads/main.zip)).
+2. **Load it:**
+   - Chrome / Edge / Brave / Opera: open `chrome://extensions` (or `edge://extensions`),
+     enable **Developer mode**, click **Load unpacked** and select the
+     `intent-phishing-extension/extension` folder. ✅ Done!
+   - Firefox: open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** →
+     pick `intent-phishing-extension/extension/manifest.json`.
+
+That's it — the 🛡️ shield icon appears in your toolbar with a live risk badge (✓ / ! / ✕) on every page.
+
+**Any other browser?** Use the [Web Scanner](https://phishguard.vercel.app/#scanner) —
+the same detection engine, zero installation.
+
+See [`intent-phishing-extension/INSTALL.md`](intent-phishing-extension/INSTALL.md) for a step-by-step
+guide with screenshots-level detail.
+
+---
+
+## ✨ What's new in v2.0
+
+- 🎨 **Aurora design system** — glassmorphism cards, flowing gradient animations, animated risk
+  gauge, shimmer titles, staggered entrances and micro-interactions everywhere.
+- ☁️ **Supabase cloud sync** — every scan streams to a live Postgres database (Row Level Security
+  protected) and appears on the web dashboard's Live Threat Feed.
+- 🌍 **Web app on Vercel** — landing page + live stats + a full web URL scanner for any browser.
+- 🧩 **Self-contained extension folder** — proper PNG icons (16/48/128), fixed manifest,
+  MV3 service-worker module wiring. Just "Load unpacked" and go.
+- 🏷️ **Live toolbar badge** — ✓ safe / ! warning / ✕ blocked, colour-coded per tab.
+
+---
+
+## 🧠 Detection features
+
+1. **URL Analysis Engine** — domain length, subdomain depth, special characters, Shannon entropy
+   (random-looking domains), suspicious TLDs, punycode, heavy encoding, IP hosts, `@`-trick URLs.
+2. **Intent Detection Engine (core)** — brand keywords (PayPal, Google, Amazon, SBI, Paytm…),
+   action words (login, verify, update…), urgency words (urgent, now, limited…) and attack
+   classification:
+   - 👑 **Authority Attack** — impersonates trusted institutions
+   - ⏱️ **Urgency Attack** — artificial time pressure
+   - 😨 **Fear/Panic Attack** — threats and alarming language
+   - 💰 **Greed Trap** — unrealistic rewards
+3. **Risk Scoring** — weighted 0–100 score with three verdicts:
+   - 🔴 **BLOCK** (≥ 70) — hard stop, page blurred
+   - 🟠 **WARNING** (30–69) — user choice, inputs protected
+   - 🟢 **SAFE** (< 30) — allow with soft notification
+4. **Protection** — sensitive input shield (password/credit-card fields), auto safe-mode blur,
+   human-delay countdown against urgency attacks, visual URL breakdown with suspicious parts
+   highlighted.
+
+---
+
+## 🗂️ Project structure
+
+```
+phishing-detection-extension
+├── intent-phishing-extension/
+│   ├── extension/              # ✅ THE installable extension (self-contained)
+│   │   ├── manifest.json       #    Chrome MV3 manifest
+│   │   ├── background.js       #    Service worker: analysis + Supabase sync
+│   │   ├── content.js          #    Page protection & input shield
+│   │   ├── popup.html/.js      #    Animated popup UI
+│   │   ├── styles.css          #    Aurora design system
+│   │   ├── config.js           #    Shared engine configuration
+│   │   └── icons/              #    PNG icons 16/48/128
+│   ├── core/                   # Shared analysis core (config, analyzer, intent, risk)
+│   ├── INSTALL.md              # Step-by-step install guide
+│   └── SETUP.md
+├── web/                        # 🌍 Vercel web app (landing + dashboard + scanner)
+│   ├── index.html
+│   └── assets/{css,js,img}/    # Aurora UI, standalone scanner engine, Supabase client
+└── README.md
+```
+
+---
 
-Intent-Aware Phishing Detection System
+## ☁️ Cloud architecture
 
-A production-ready Chrome Extension that detects phishing URLs using intelligent intent analysis, brand impersonation detection, and real-time risk scoring.
-Features
+```
+Chrome extension ──┐                          ┌──> phishguard.vercel.app
+                   ├──> Supabase Postgres <───┤     (live stats, threat feed,
+Web scanner ───────┘    (scan_logs table)      │      web URL scanner)
+                                               └──> REST API (anon key + RLS)
+```
 
-1. URL Analysis Engine
+- **Database:** Supabase Postgres — `scan_logs` (url, hostname, risk_score, risk_level, decision,
+  attack_type, factors, source) + `community_reports`, both protected by Row Level Security with
+  public `anon`/publishable key insert+select policies.
+- **Hosting:** Vercel — static web app with the standalone scanner engine.
+- The anon key shipped in client code is a *public, publishable* key — that's by design; RLS
+  protects the data. Never ship the `service_role` key anywhere.
 
-·	Domain length analysis
+---
 
-·	Subdomain extraction and analysis
+## 📊 Datasets
 
-·	Special character detection
+The detection engine is **rule/heuristic based** (brand lexicons, attack-pattern lexicons,
+structural heuristics) and ships with its word-lists built into `core/config.js`.
+The repository does not include any external dataset files, so there is **nothing to update** —
+the lexicons are maintained in code.
 
-·	Entropy calculation for random-looking domains
+---
 
-·	Suspicious pattern detection
+## 🔒 Privacy
 
-·	Typosquatting identification
+- Scan telemetry contains only the URL, hostname, score/verdict and detected factor names.
+- No cookies, page contents, form values or personal data are collected.
+- Web-scan results are public on the community feed (URL strings only).
 
-2. Intent Detection Engine (Core Feature)
+## License
 
-·	Brand keyword identification (PayPal, Google, Amazon, etc.)
-
-·	Action word detection (login, verify, update, confirm)
-
-·	Urgency word detection (urgent, now, limited, act fast)
-
-·	Attack type classification:
-
-o	Authority Attack: Impersonates trusted institutions
-
-o	Urgency Attack: Creates artificial time pressure
-
-o	Fear/Panic Attack: Uses threats and alarming language
-
-o	Greed Trap: Offers unrealistic rewards
-
-3. Risk Scoring System
-
-·	Weighted scoring from 0-100
-
-·	Multi-factor analysis
-
-·	Real-time threat assessment
-
-·	Three risk levels:
-
-o	BLOCK (>70): Hard stop, page blurred
-
-o	WARNING (30-70): User choice, inputs protected
-
-o	SAFE (<30): Allow with soft notification
-
-4. Protection Features
-
-·	Sensitive Input Shield: Detects password/credential fields and warns
-
-·	Auto Safe Mode: Blurs page content for high-risk URLs
-
-·	Human Delay Engine: 5-second countdown for urgency-detected URLs
-·	Visual URL Breakdown: Highlights suspicious parts of URL
-
-Project Structure
-
-
-/intent-phishing-extension
-
-├── /extension
-│   ├── manifest.json          # Chrome extension manifest (v3)
-│   ├── background.js          # Service worker for URL analysis
-│   ├── content.js             # Content script for page protection
-│   ├── popup.html             # Popup UI interface
-│   ├── popup.js               # Popup JavaScript logic
-│   ├── styles.css             # Popup styles
-│   └── /icons
-│       └── icon*.svg          # Extension icons
-│
-├── /core
-│   ├── analyzer.js            # URL structure analysis
-│   ├── intentEngine.js        # Intent detection engine
-│   ├── riskEngine.js          # Risk scoring system
-│   └── utils.js               # Utility functions
-│
-├── README.md                   # This file
-└── SETUP.md                    # Detailed setup instructions
-
-Installation
-
-Step 1: Download/Clone the Project
-
-git clone <repository-url>
-
-cd intent-phishing-extension
-
-
-
-Step 2: Open Chrome Extensions Page
-
-1.	Open Chrome browser
-
-2.	Navigate to chrome://extensions
-
-3.	Or: Menu → More Tools → Extensions
-
-Step 3: Enable Developer Mode
-
-·	Toggle the Developer mode switch in the top-right corner
-
-Step 4: Load the Extension
-
-1.	Click Load unpacked
-
-2.	Select the extension folder
-
-3.	The extension icon should appear in your Chrome toolbar
-
-Step 5: Pin the Extension (Optional)
-
-1.	Click the puzzle piece icon in Chrome toolbar
-
-2.	Find "Intent-Aware Phishing Detection"
-
-3.	Click the pin icon to keep it visible
-
-Usage
-
-Automatic Protection
-
-The extension automatically analyzes URLs when you visit them:
-
-·	High Risk (>70): Full page blur, countdown timer, must choose to leave
-
-·	Medium Risk (30-70): Warning banner, input fields protected
-
-·	Low Risk (<30): Minimal notification in popup
-
-Manual Analysis
-
-1.	Click the extension icon in toolbar
-
-2.	View detailed analysis of current URL
-
-3.	See risk factors, attack types, and recommendations
-
-4.	Access external report links (VirusTotal, etc.)
-
-Statistics
-
-The popup shows your protection stats:
-
-·	Number of threats blocked
-
-·	Number of warnings shown
-
-·	Number of sites allowed
-
-Testing
-
-Test URLs
-
-Should Show BLOCK (>70):
-
-https://paypa1-secure-login.xYZ/verify?account=phishing
-
-https://amazon-security-alert.urgent-verify.net/update
-
-https://google-docs.secure-verify.xyz/account
-
-https://192.168.1.1/phishing/login.php
-
-https://xn--80adxhks/bitcoin-rewards/win
-
-
-
-Should Show WARNING (30-70):
-
-https://example-freehosting.xyz/login
-
-https://sub.domain.suspicious-tld.com/update
-
-https://legit.site.xyz/account/verify
-
-
-
-Should Show SAFE (<30):
-
-https://www.google.com
-
-https://github.com
-
-https://stackoverflow.com
-
-
-
-Quick Test Commands
-
-Open Chrome DevTools Console on any page:
-
-// Test the extension is working
-
-chrome.runtime.sendMessage({
-
-    action: 'analyzeURL',
-    
-    url: 'https://paypa1-secure.login.xYZ/verify'
-}, c
-onsole.log);
-
-
-
-Architecture
-
-Background Service Worker
-
-·	Handles URL analysis requests
-
-·	Manages analysis caching
-
-·	Tracks protection statistics
-
-·	Coordinates with content scripts
-
-Content Script
-
-·	Injected into all web pages
-
-·	Implements protection overlays
-
-·	Shields sensitive input fields
-
-·	Shows warning banners
-
-Core Modules
-
-analyzer.js
-
-URLAnalyzer.analyzeURL(url, knownBrands)
-
-// Returns: { features, suspiciousIndicators, entropy, ... }
-
-
-
-intentEngine.js
-
-IntentEngine.analyzeIntent(url, pageTitle, pageText)
-
-// Returns: { intentScore, attackClassification, manipulationAnalysis, ... }
-
-
-
-riskEngine.js
-
-RiskEngine.calculateRiskScore(url, urlAnalysis, intentAnalysis)
-
-// Returns: { riskScore, riskLevel, factors, recommendations, ... }
-
-
-
-Customization
-
-Adding New Brands
-
-Edit /core/intentEngine.js:
-
-const KNOWN_BRANDS = {
-
-    FINANCIAL: ['paypal', 'venmo', 'newbank', ...],
-    
-    // Add more categories
-};
-
-
-
-
-Adding New Attack Patterns
-
-Edit /core/intentEngine.js:
-
-const ATTACK_PATTERNS = {
-
-    NEW_ATTACK: {
-    
-        name: 'New Attack Type',
-        
-        indicators: ['keyword1', 'keyword2', ...],
-        
-        weight: 1.0,
-        
-        severity: 'high'
-    }
-    
-};
-
-
-
-
-Adjusting Thresholds
-
-Edit /core/riskEngine.js:
-
-const THRESHOLDS = {
-
-    BLOCK: 70,  // Adjust blocking threshold
-    
-    WARN: 30,    // Adjust warning threshold
-    
-    SAFE: 0
-};
-
-
-
-
-API Readiness
-
-The extension is designed to integrate with external services:
-
-VirusTotal Integration
-
-Already linked in popup - can be enhanced with API key
-Domain Age Lookup
-
-Infrastructure analysis is ready for WHOIS API integration
-
-Real-time Threat Feeds
-
-Can connect to:
-
-·	Google Safe Browsing API
-
-·	PhishTank
-
-·	OpenPhish
-
-·	APIVoid
-
-Browser Compatibility
-
-·	Chrome 88+ (Manifest V3 required)
-
-·	Edge 88+ (Chromium-based)
-
-·	Brave (Chromium-based)
-
-Performance
-
-·	Analysis completes in <100ms
-
-·	Memory footprint: ~2MB
-
-·	No impact on page load times
-
-·	Background caching for repeated URLs
-
-Security Considerations
-
-1.	No external API calls - All analysis is local
-
-2.	No data collection - URLs are never sent anywhere
-
-3.	Minimal permissions - Only requests necessary for functionality
-
-4.	CSP compliant - Follows Chrome security policies
-
-Troubleshooting
-
-Extension Not Loading
-
-1.	Check for errors on chrome://extensions
-
-2.	Ensure Developer mode is enabled
-
-3.	Verify all files are in the correct folders
-
-Popup Not Working
-
-1.	Refresh the extension on chrome://extensions
-
-2.	Reload any open tabs
-
-Content Script Not Running
-
-1.	Check page URL isn't restricted (chrome://, etc.)
-
-2.	Verify manifest permissions are correct
-
-License
-
-MIT License - Free to use, modify, and distribute.
-
-Contributing
-
-1.	Fork the repository
-
-2.	Create a feature branch
-
-3.	Make your changes
-
-4.	Test thoroughly
-
-5.	Submit a pull request
-
-Support
-
-For issues or feature requests, please open a GitHub issue.
-
-
-
-
-
+See [LICENSE](LICENSE).

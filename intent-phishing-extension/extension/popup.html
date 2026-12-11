@@ -3,17 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phishing Detection System</title>
+    <title>PhishGuard — Phishing Detection</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <!-- Animated aurora background -->
+    <div class="aurora" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
     <div class="container">
         <!-- Header -->
         <header class="header">
             <div class="logo">
-                <span class="logo-icon">🛡️</span>
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </div>
                 <div class="logo-text">
-                    <h1>PhishGuard</h1>
+                    <h1 class="gradient-text">PhishGuard</h1>
                     <span class="subtitle">Intent-Aware Protection</span>
                 </div>
             </div>
@@ -22,9 +35,10 @@
                 <span class="status-text">Analyzing</span>
             </div>
         </header>
+        <div class="header-flow" aria-hidden="true"></div>
 
         <!-- Current URL Section -->
-        <section class="url-section">
+        <section class="url-section glass">
             <label class="section-label">Analyzing URL</label>
             <div class="url-display" id="currentUrl">
                 <span class="url-text">Loading...</span>
@@ -34,6 +48,7 @@
         <!-- Risk Score Display -->
         <section class="risk-section">
             <div class="risk-gauge">
+                <div class="gauge-pulse" aria-hidden="true"></div>
                 <div class="risk-circle" id="riskCircle">
                     <div class="risk-inner">
                         <span class="risk-score" id="riskScore">--</span>
@@ -73,7 +88,7 @@
         </section>
 
         <!-- Risk Factors -->
-        <section class="factors-section">
+        <section class="factors-section glass">
             <h3 class="section-title">⚠️ Risk Factors</h3>
             <div class="factors-list" id="factorsList">
                 <div class="factor-item empty">No risk factors detected</div>
@@ -81,7 +96,7 @@
         </section>
 
         <!-- URL Breakdown -->
-        <section class="breakdown-section">
+        <section class="breakdown-section glass">
             <h3 class="section-title">🔍 URL Analysis</h3>
             <div class="breakdown-display" id="urlBreakdown">
                 <div class="breakdown-part">
@@ -103,7 +118,7 @@
         </section>
 
         <!-- Recommendations -->
-        <section class="recommendations-section">
+        <section class="recommendations-section glass">
             <h3 class="section-title">💡 Safety Tips</h3>
             <ul class="recommendations-list" id="recommendationsList">
                 <li class="recommendation-item">Always verify URLs before entering credentials</li>
@@ -113,11 +128,14 @@
 
         <!-- Action Buttons -->
         <section class="actions-section">
+            <button class="action-btn primary" id="btnDashboard">
+                🌐 Dashboard
+            </button>
             <button class="action-btn secondary" id="btnViewDetails">
                 📊 Full Report
             </button>
             <button class="action-btn secondary" id="btnShare">
-                🔗 Share Report
+                🔗 Share
             </button>
         </section>
 
@@ -136,6 +154,11 @@
                 <span class="stat-label">Allowed</span>
             </div>
         </footer>
+
+        <div class="sync-row">
+            <span class="sync-pill" id="syncPill"><span class="sync-dot"></span> Cloud sync</span>
+            <span class="version-tag">v2.0</span>
+        </div>
     </div>
 
     <script src="popup.js"></script>
