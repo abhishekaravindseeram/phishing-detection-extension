@@ -128,21 +128,41 @@
 
             const scoreEl = this.elements.get('riskScore');
             if (scoreEl) {
-                scoreEl.textContent = score;
+                this.animateScore(scoreEl, score);
                 scoreEl.style.color = colors.color;
             }
 
             const circleEl = this.elements.get('riskCircle');
             if (circleEl) {
                 circleEl.style.borderColor = colors.color;
-                circleEl.style.background = `conic-gradient(${colors.color} ${score}%, transparent ${score}%)`;
+                circleEl.style.background = `conic-gradient(${colors.color} ${score}%, rgba(255,255,255,0.08) ${score}%)`;
+                circleEl.style.boxShadow = `0 0 34px ${colors.color}44`;
             }
 
             const fillEl = this.elements.get('riskFill');
             if (fillEl) {
                 fillEl.style.width = `${score}%`;
-                fillEl.style.background = colors.color;
+                fillEl.style.background = `linear-gradient(90deg, ${colors.color}, ${colors.color}cc)`;
             }
+        }
+
+        animateScore(el, target) {
+            if (this._scoreAnimation) {
+                cancelAnimationFrame(this._scoreAnimation);
+            }
+            const start = parseInt(el.textContent, 10) || 0;
+            const startTime = performance.now();
+            const duration = 700;
+
+            const step = (now) => {
+                const progress = Math.max(0, Math.min(1, (now - startTime) / duration));
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(start + (target - start) * eased);
+                if (progress < 1) {
+                    this._scoreAnimation = requestAnimationFrame(step);
+                }
+            };
+            this._scoreAnimation = requestAnimationFrame(step);
         }
 
         updateDecisionBanner(analysis) {
@@ -440,6 +460,7 @@
 
             this.bindEvents();
             await this.runAnalysis();
+            this.refreshSyncStatus();
 
             this.refreshInterval = setInterval(
                 () => this.runAnalysis(),
@@ -452,6 +473,7 @@
         bindEvents() {
             const viewDetailsBtn = this.elements.get('btnViewDetails');
             const shareBtn = this.elements.get('btnShare');
+            const dashboardBtn = this.elements.get('btnDashboard');
 
             if (viewDetailsBtn) {
                 viewDetailsBtn.addEventListener('click', () => this.openExternalReport());
@@ -460,6 +482,37 @@
             if (shareBtn) {
                 shareBtn.addEventListener('click', () => this.copyReport());
             }
+
+            if (dashboardBtn) {
+                dashboardBtn.addEventListener('click', () => this.openDashboard());
+            }
+        }
+
+        openDashboard() {
+            chrome.runtime.sendMessage({ action: 'getSyncStatus' }, (status) => {
+                const url = (status && status.dashboardUrl) || 'https://phishguard-three-lime.vercel.app';
+                chrome.tabs.create({ url });
+            });
+        }
+
+        async refreshSyncStatus() {
+            const pill = this.elements.get('syncPill');
+            if (!pill) return;
+
+            chrome.runtime.sendMessage({ action: 'getSyncStatus' }, (status) => {
+                if (!status) return;
+                const dot = pill.querySelector('.sync-dot');
+                if (status.status === 'synced') {
+                    pill.className = 'sync-pill synced';
+                    pill.innerHTML = '<span class="sync-dot"></span> Cloud synced';
+                } else if (status.status === 'error') {
+                    pill.className = 'sync-pill error';
+                    pill.innerHTML = '<span class="sync-dot"></span> Sync offline';
+                } else {
+                    pill.className = 'sync-pill';
+                    pill.innerHTML = '<span class="sync-dot"></span> Cloud sync ready';
+                }
+            });
         }
 
         async runAnalysis() {

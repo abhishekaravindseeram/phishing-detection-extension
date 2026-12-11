@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard — Intent-Aware Phishing Detection</title>
+    <meta name="description" content="PhishGuard detects phishing URLs using intent analysis, brand impersonation detection and real-time risk scoring. Install the Chrome extension or scan URLs from any browser.">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" type="image/svg+xml" href="assets/img/icon.svg">
+</head>
+<body>
+    <!-- Animated aurora background -->
+    <div class="aurora" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav glass">
+        <a class="nav-brand" href="#top">
+            <span class="brand-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>
+                </svg>
+            </span>
+            <span class="brand-name gradient-text">PhishGuard</span>
+        </a>
+        <div class="nav-links">
+            <a href="#scanner">Web Scanner</a>
+            <a href="#live">Live Feed</a>
+            <a href="#features">Features</a>
+            <a href="#install">Install</a>
+            <a class="nav-cta" href="#install">Add to Browser</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero" id="top">
+        <div class="hero-badge">🛡️ Intent-Aware Protection Engine v2.0</div>
+        <h1>Stop phishing before<br><span class="gradient-text">it fools you.</span></h1>
+        <p class="hero-sub">
+            PhishGuard dissects every URL with intent analysis, brand-impersonation detection,
+            typosquatting checks and live risk scoring — in real time, while you browse.
+        </p>
+        <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="#install">
+                <span>⚡ Install Extension</span>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#scanner">
+                <span>🔍 Scan a URL now</span>
+            </a>
+        </div>
+
+        <!-- floating shield -->
+        <div class="hero-shield float-slow" aria-hidden="true">
+            <svg viewBox="0 0 120 120" width="120" height="120">
+                <defs>
+                    <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#6366f1"/><stop offset="55%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#22d3ee"/>
+                    </linearGradient>
+                </defs>
+                <path d="M60 8 L104 24 V56 C104 84 84 104 60 112 C36 104 16 84 16 56 V24 Z"
+                      fill="url(#shieldGrad)" opacity="0.95"/>
+                <path d="M60 14 L98 28 V56 C98 80 81 98 60 106 C39 98 22 80 22 56 V28 Z"
+                      fill="rgba(255,255,255,0.12)"/>
+                <path d="M44 58 l12 12 22 -24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+
+        <!-- wave divider -->
+        <div class="wave-divider" aria-hidden="true">
+            <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+                <path class="wave wave-1" d="M0,60 C240,110 480,10 720,55 C960,100 1200,20 1440,60 L1440,110 L0,110 Z"/>
+                <path class="wave wave-2" d="M0,75 C240,25 480,105 720,70 C960,35 1200,95 1440,70 L1440,110 L0,110 Z"/>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Live stats -->
+    <section class="stats-strip">
+        <div class="stat-card glass reveal">
+            <span class="stat-num" id="statTotal" data-target="0">0</span>
+            <span class="stat-cap">URLs analyzed</span>
+        </div>
+        <div class="stat-card glass reveal">
+            <span class="stat-num danger" id="statBlocked" data-target="0">0</span>
+            <span class="stat-cap">Phishing blocked</span>
+        </div>
+        <div class="stat-card glass reveal">
+            <span class="stat-num warn" id="statWarned" data-target="0">0</span>
+            <span class="stat-cap">Warnings issued</span>
+        </div>
+        <div class="stat-card glass reveal">
+            <span class="stat-num safe" id="statSafe" data-target="0">0</span>
+            <span class="stat-cap">Safe verdicts</span>
+        </div>
+    </section>
+
+    <!-- Web Scanner -->
+    <section class="section" id="scanner">
+        <h2 class="section-heading reveal">Web URL Scanner <span class="gradient-text">— works on any browser</span></h2>
+        <p class="section-sub reveal">No install needed. Paste any URL and PhishGuard runs the same intent-aware engine the extension uses.</p>
+
+        <div class="scanner-box glass reveal">
+            <form id="scanForm" class="scan-form" autocomplete="off">
+                <div class="scan-input-wrap">
+                    <span class="scan-input-icon">🔗</span>
+                    <input type="text" id="scanInput" placeholder="Paste a suspicious URL… e.g. paypal-secure-login.verify-account.xyz/login" spellcheck="false">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" id="scanBtn">
+                    <span class="btn-label">Analyze URL</span>
+                </button>
+            </form>
+
+            <div class="scan-result" id="scanResult" hidden>
+                <div class="result-left">
+                    <div class="gauge-wrap">
+                        <svg class="gauge-svg" viewBox="0 0 120 120">
+                            <circle class="gauge-track" cx="60" cy="60" r="52"/>
+                            <circle class="gauge-fill" id="gaugeFill" cx="60" cy="60" r="52"/>
+                        </svg>
+                        <div class="gauge-center">
+                            <span class="gauge-score" id="gaugeScore">0</span>
+                            <span class="gauge-label">Risk score</span>
+                        </div>
+                    </div>
+                    <div class="verdict" id="verdict">
+                        <span class="verdict-icon" id="verdictIcon">✅</span>
+                        <div>
+                            <h3 id="verdictTitle">Safe</h3>
+                            <p id="verdictDesc">No significant indicators detected.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-right">
+                    <h4>Detected risk factors</h4>
+                    <div class="factor-chips" id="factorChips"></div>
+                    <div class="attack-banner" id="attackBanner" hidden>
+                        <strong id="attackTitle"></strong>
+                        <span id="attackEvidence"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live threat feed -->
+    <section class="section" id="live">
+        <h2 class="section-heading reveal">Live Threat Feed <span class="gradient-text">— straight from the community</span></h2>
+        <p class="section-sub reveal">Every scan from the extension and this page streams into the PhishGuard Supabase database.</p>
+        <div class="feed glass reveal">
+            <div class="feed-head">
+                <span>URL</span><span>Verdict</span><span>Score</span><span>When</span>
+            </div>
+            <div id="feedBody">
+                <div class="feed-loading">⏳ Loading live scan data…</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+        <h2 class="section-heading reveal">How PhishGuard <span class="gradient-text">protects you</span></h2>
+        <div class="features-grid">
+            <div class="feature-card glass reveal">
+                <div class="feature-icon">🧠</div>
+                <h3>Intent Detection</h3>
+                <p>Classifies authority, urgency, fear and greed attacks from the words inside the URL itself.</p>
+            </div>
+            <div class="feature-card glass reveal">
+                <div class="feature-icon">🎭</div>
+                <h3>Brand Impersonation</h3>
+                <p>Levenshtein-based typosquatting detection catches paypa1.com and 1cloud-login style spoofs.</p>
+            </div>
+            <div class="feature-card glass reveal">
+                <div class="feature-icon">📊</div>
+                <h3>Real-Time Risk Score</h3>
+                <p>A weighted 0–100 score combines structure, brand and intent signals into one clear verdict.</p>
+            </div>
+            <div class="feature-card glass reveal">
+                <div class="feature-icon">🛡️</div>
+                <h3>Input Shield</h3>
+                <p>Password and credit-card fields are locked behind a warning on suspicious pages.</p>
+            </div>
+            <div class="feature-card glass reveal">
+                <div class="feature-icon">⏱️</div>
+                <h3>Human Delay Engine</h3>
+                <p>A calming countdown defeats urgency manipulation ("act now!") used by scammers.</p>
+            </div>
+            <div class="feature-card glass reveal">
+                <div class="feature-icon">☁️</div>
+                <h3>Cloud Dashboard</h3>
+                <p>Scans sync to Supabase so this dashboard shows live community threat telemetry.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Install -->
+    <section class="section" id="install">
+        <h2 class="section-heading reveal">Install in <span class="gradient-text">2 easy steps</span></h2>
+        <p class="section-sub reveal">Works with Chrome, Edge, Brave, Opera and every Chromium browser — no build tools required.</p>
+
+        <div class="install-grid">
+            <div class="install-card glass reveal">
+                <div class="step-badge">Step 1</div>
+                <h3>⬇️ Download the project</h3>
+                <p>Grab the ZIP and extract it anywhere on your computer.</p>
+                <a class="btn btn-primary" href="https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/tags/v2.0.0.zip">
+                    📦 Download ZIP
+                </a>
+            </div>
+            <div class="install-card glass reveal">
+                <div class="step-badge">Step 2</div>
+                <h3>🧩 Load the extension</h3>
+                <p>Open <code>chrome://extensions</code>, turn on <strong>Developer mode</strong>, click <strong>Load unpacked</strong> and pick the <code>intent-phishing-extension/extension</code> folder.</p>
+                <div class="browser-chips">
+                    <span class="chip">Chrome</span><span class="chip">Edge</span>
+                    <span class="chip">Brave</span><span class="chip">Opera</span><span class="chip">Arc</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="install-note reveal">
+            💡 <strong>Any other browser?</strong> Use the <a href="#scanner">Web Scanner</a> above — it runs the same engine with zero installation.
+            Firefox users can also load the folder via <code>about:debugging</code> → “Load Temporary Add-on”.
+        </div>
+
+        <div class="hero-cta reveal" style="justify-content:center; margin-top: 28px;">
+            <a class="btn btn-primary btn-lg" href="https://github.com/abhishekaravindseeram/phishing-detection-extension">⭐ Star on GitHub</a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/tags/v2.0.0.zip">Download whole project</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-flow" aria-hidden="true"></div>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand-icon">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </span>
+                <span>PhishGuard — Intent-Aware Phishing Detection</span>
+            </div>
+            <div class="footer-links">
+                <a href="https://github.com/abhishekaravindseeram/phishing-detection-extension">GitHub</a>
+                <a href="#scanner">Web Scanner</a>
+                <a href="#install">Install Guide</a>
+            </div>
+            <div class="footer-note">Built with Supabase + Vercel · Scan data is public &amp; anonymized</div>
+        </div>
+    </footer>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/scanner.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
