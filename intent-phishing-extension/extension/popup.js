@@ -490,7 +490,7 @@
 
         openDashboard() {
             chrome.runtime.sendMessage({ action: 'getSyncStatus' }, (status) => {
-                const url = (status && status.dashboardUrl) || 'https://phishguard.vercel.app';
+                const url = (status && status.dashboardUrl) || 'https://phishguard-three-lime.vercel.app';
                 chrome.tabs.create({ url });
             });
         }

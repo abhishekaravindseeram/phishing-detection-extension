@@ -91,7 +91,7 @@ const logger = {
 
     const SUPABASE_URL = 'https://dxtrswfdzfjsmccvoysh.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4dHJzd2ZkemZqc21jY3ZveXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzY4OTYsImV4cCI6MjExMjU1Mjg5Nn0.ROfXBQAN5JPWSFOzDFN2KRIwYnV2zvHeSFnx36kBY-w';
-    const DASHBOARD_URL = 'https://phishguard.vercel.app';
+    const DASHBOARD_URL = 'https://phishguard-three-lime.vercel.app';
 
     const SupabaseSync = {
         enabled: true,

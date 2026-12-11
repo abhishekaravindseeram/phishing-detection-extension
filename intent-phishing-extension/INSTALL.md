@@ -8,7 +8,7 @@ configuration — the `extension/` folder is fully self-contained.
 ## ✅ Step 1 — Download the project
 
 1. Download the project ZIP:
-   **https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/heads/main.zip**
+   **https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/tags/v2.0.0.zip**
 2. Extract it anywhere (e.g. `Downloads/phishing-detection-extension`).
 
 ---
@@ -38,7 +38,7 @@ configuration — the `extension/` folder is fully self-contained.
 3. Pick the file **`intent-phishing-extension/extension/manifest.json`**
 
 ### Any other browser (no install at all)
-Use the **Web Scanner** on the dashboard: **https://phishguard.vercel.app/#scanner**
+Use the **Web Scanner** on the dashboard: **https://phishguard-three-lime.vercel.app/#scanner**
 — same engine, works in every browser.
 
 ---
@@ -50,7 +50,7 @@ Use the **Web Scanner** on the dashboard: **https://phishguard.vercel.app/#scann
 | Live toolbar badge | ✓ green (safe) · ! orange (warning) · ✕ red (phishing) per tab |
 | Animated popup | Click the shield for the full risk report — animated gauge, attack type, URL breakdown |
 | Page protection | Sensitive input shield + blur + countdown on dangerous pages |
-| Cloud sync | Scans stream to the live dashboard at https://phishguard.vercel.app |
+| Cloud sync | Scans stream to the live dashboard at https://phishguard-three-lime.vercel.app |
 
 ## 🔄 Updating
 

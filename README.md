@@ -12,8 +12,8 @@ beautiful animated UI and live cloud telemetry powered by **Supabase** and **Ver
 
 | What | Link |
 |---|---|
-| 🌍 **Web App / Live Dashboard** | https://phishguard.vercel.app |
-| 📦 **Download whole project (ZIP)** | https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/heads/main.zip |
+| 🌍 **Web App / Live Dashboard** | https://phishguard-three-lime.vercel.app |
+| 📦 **Download whole project (ZIP)** | https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/tags/v2.0.0.zip |
 | ⭐ **GitHub repository** | https://github.com/abhishekaravindseeram/phishing-detection-extension |
 
 ---
@@ -24,7 +24,7 @@ beautiful animated UI and live cloud telemetry powered by **Supabase** and **Ver
 > No build tools, no npm, no configuration needed.
 
 1. **Download & extract** the project
-   ([ZIP download](https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/heads/main.zip)).
+   ([ZIP download](https://github.com/abhishekaravindseeram/phishing-detection-extension/archive/refs/tags/v2.0.0.zip)).
 2. **Load it:**
    - Chrome / Edge / Brave / Opera: open `chrome://extensions` (or `edge://extensions`),
      enable **Developer mode**, click **Load unpacked** and select the
@@ -34,7 +34,7 @@ beautiful animated UI and live cloud telemetry powered by **Supabase** and **Ver
 
 That's it — the 🛡️ shield icon appears in your toolbar with a live risk badge (✓ / ! / ✕) on every page.
 
-**Any other browser?** Use the [Web Scanner](https://phishguard.vercel.app/#scanner) —
+**Any other browser?** Use the [Web Scanner](https://phishguard-three-lime.vercel.app/#scanner) —
 the same detection engine, zero installation.
 
 See [`intent-phishing-extension/INSTALL.md`](intent-phishing-extension/INSTALL.md) for a step-by-step
@@ -103,7 +103,7 @@ phishing-detection-extension
 ## ☁️ Cloud architecture
 
 ```
-Chrome extension ──┐                          ┌──> phishguard.vercel.app
+Chrome extension ──┐                          ┌──> phishguard-three-lime.vercel.app
                    ├──> Supabase Postgres <───┤     (live stats, threat feed,
 Web scanner ───────┘    (scan_logs table)      │      web URL scanner)
                                                └──> REST API (anon key + RLS)
